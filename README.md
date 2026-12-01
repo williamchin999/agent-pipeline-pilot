@@ -1,0 +1,46 @@
+# Agent Pipeline Pilot
+
+A free, GitHub native version of the @poteto agent loop.
+
+Idea in one line: an agent may only merge what an independent agent has proved, on the exact commit SHA, with evidence attached to the pull request.
+
+## The loop
+
+1. Coordinator: reads the issue, restates the goal and the smallest change, picks a playbook, creates a branch. Never writes product code.
+2. Builder: works alone on that branch in its own worktree. Reproduces first for bugs. Writes tests with the change.
+3. Builder verification: runs `python -m tools.verify` and the test suite. Evidence lands in `evidence/verification.json`, tied to the git SHA.
+4. Pull request: small, with the evidence and the finish condition in the description. Template: `.github/pull_request_template.md`.
+5. Independent verifier: a different agent, ideally a different model. Checks out the exact PR head SHA, discards the builder claim, runs tests and verification again, confirms the change is really in the diff and really exercised.
+6. Security reviewer: a third agent plus hard CI gates: CodeQL, secret scan, dependency audit.
+7. Babysitter: owns the PR to merge ready. Conflicts first, then review threads, then CI. Every new push voids prior verification.
+8. Merge and post merge check: merge only on green. Verification runs once more on `main`. A failure on main opens an issue automatically.
+9. Gardener: every human correction becomes, in order, an architecture change, a lint rule or test, a skill update, and only last a note. That is how the loop gets trusted over time.
+
+## Free stack
+
+| Need in her stack | Free replacement used here |
+|---|---|
+| Cursor cloud agents | GitHub Actions runners (free tier) plus local git worktrees |
+| Grok Bot coordinator | Agent role prompts in `agents/` run by any free tier model |
+| Bugbot review | CodeQL, `scripts/security_scan.py`, pip audit, independent reviewer agent |
+| pstack verification skill | `VERIFY.md`, `tools/verify.py`, `docs/FEATURE_MAP.md` |
+| Paid model swarm | 2 to 3 free tier models in different roles: builder, verifier, security |
+
+Free model options to plug into the roles: Gemini free tier, OpenRouter free models, or local Ollama models. The pipeline does not depend on any one model, because the roles and gates live in the repo, not in the chat.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q
+python -m tools.verify
+python -m app.cli add 2 3
+```
+
+## Trust ladder
+
+Stage A: a human approves every merge.
+Stage B: agents merge low risk PRs that carry full evidence and green CI.
+Stage C: agents merge and a human reviews what landed on main after the fact.
+
+Climb only when the evidence record earns it. Verification is approximation, so keep the ladder honest.
