@@ -1,2 +1,2 @@
-from .calc import add, subtract
-__all__ = ["add", "subtract"]
+from .calc import add, subtract, multiply
+__all__ = ["add", "subtract", "multiply"]
