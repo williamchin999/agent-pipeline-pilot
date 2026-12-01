@@ -44,3 +44,14 @@ Stage B: agents merge low risk PRs that carry full evidence and green CI.
 Stage C: agents merge and a human reviews what landed on main after the fact.
 
 Climb only when the evidence record earns it. Verification is approximation, so keep the ladder honest.
+
+## Why an update cannot fake its way in here
+
+The old failure mode: an agent verifies in its own workspace, says it works, and the change was never committed, never pushed, or your local app is still running an old build.
+
+Five locks against it:
+1. The verifier works in a fresh clone from the GitHub remote. Code that was never pushed is invisible there, so it fails.
+2. Evidence is tied to a SHA. It must equal the PR head SHA exactly. In the pilot, the builder first produced evidence on the parent commit and that run counted as a fail until it was re run after the final commit.
+3. Baseline check: new tests must fail on main and pass on the branch. A test that passes everywhere proves nothing.
+4. Post merge, verification runs again on main itself, not on the branch.
+5. Your manual check is `python scripts/check_landed.py`. It clones the remote fresh, runs everything, and prints the remote main SHA. If that passes and your app still looks old, the problem is your local copy: pull, restart, hard refresh, and compare the app's build stamp to that SHA.
