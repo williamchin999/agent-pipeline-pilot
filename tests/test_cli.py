@@ -9,3 +9,6 @@ def test_cli_add():
 
 def test_cli_subtract():
     assert run("subtract", "5", "3")["result"] == 2
+
+def test_cli_multiply():
+    assert run("multiply", "3", "4")["result"] == 12

@@ -1,7 +1,7 @@
 import argparse, json, sys
-from .calc import add, subtract
+from .calc import add, subtract, multiply
 
-OPS = {"add": add, "subtract": subtract}
+OPS = {"add": add, "subtract": subtract, "multiply": multiply}
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="pilot-app", description="Tiny demo app driven by the verification skill")
