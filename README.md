@@ -55,3 +55,6 @@ Five locks against it:
 3. Baseline check: new tests must fail on main and pass on the branch. A test that passes everywhere proves nothing.
 4. Post merge, verification runs again on main itself, not on the branch.
 5. Your manual check is `python scripts/check_landed.py`. It clones the remote fresh, runs everything, and prints the remote main SHA. If that passes and your app still looks old, the problem is your local copy: pull, restart, hard refresh, and compare the app's build stamp to that SHA.
+
+## The intent gate (logic is what you wanted, not just present)
+Presence checks prove code landed. Intent checks prove it does the thing you asked for. Before any builder runs, an intent agent restates your goal, turns your examples into locked acceptance tests it commits first, and records the spec hash. The builder cannot edit those tests. The verifier traces each acceptance criterion to a test and an evidence line, and runs the negative cases. See `agents/INTENT.md` and `playbooks/INTENT_GATE.md`.
